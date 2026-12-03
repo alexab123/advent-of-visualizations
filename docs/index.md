@@ -4,5 +4,5 @@ Find my solutions for Advent of Code [here](https://github.com/AlexAb123/advent-
 
 ## Visualizations
 
-[2025](2025.md)
-[2026](2026.md)
+- [2025](2025.md)
+- [2026](2026.md)
