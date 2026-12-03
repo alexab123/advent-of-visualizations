@@ -25,7 +25,7 @@ def solve(data):
                 yield (r + dr, c + dc)
 
     q = []
-            
+
     adjs_count = {}
     for r in range(len(lines)):
         for c in range(len(lines[0])):

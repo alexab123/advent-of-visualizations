@@ -48,7 +48,7 @@ valid_rectangle_color  = hex_to_rgb("#009dff")
 cell_size = len(inside_pattern)
 frames = []
 durations = []
-cmap = get_cmap("rocket")    
+cmap = get_cmap("rocket")
 
 def render_polygon(red_tiles, green_tiles):
 
@@ -98,7 +98,7 @@ num_points = len(lines)
 
 def rectangle_area(r1, c1, r2, c2):
     return (abs(r1 - r2) + 1) * (abs(c1 - c2) + 1)
-    
+
 # Gives the index of a given point. Inverse of lines. Lines would be index to point
 point_to_index = {p: i for i, p in enumerate(lines)}
 
@@ -113,8 +113,8 @@ compressed_points = [(row_to_idx[r] + row_pad, col_to_idx[c] + col_pad) for r, c
 
 # Stores tuples of (area, p1_index, p2_index)
 rectangles = sorted([(
-    rectangle_area(*p1, *p2), 
-    compressed_points[point_to_index[p1]], 
+    rectangle_area(*p1, *p2),
+    compressed_points[point_to_index[p1]],
     compressed_points[point_to_index[p2]]
 ) for p1, p2 in combos], reverse=True)
 
@@ -153,7 +153,7 @@ for i in range(len(compressed_points)):
         if count % 20 == 0:
             frames.append(render_polygon(red_tiles, green_tiles))
             durations.append(50)
-    
+
 frames.append(render_polygon(red_tiles, green_tiles))
 durations.append(800)
 
@@ -193,7 +193,7 @@ prefix_sum = [[0 for _ in range(cols + 1)] for _ in range(rows + 1)]
 for r in range(1, rows + 1):
     for c in range(1, cols + 1):
         prefix_sum[r][c] = inside[r-1][c-1] + prefix_sum[r-1][c] + prefix_sum[r][c-1] - prefix_sum[r-1][c-1]
-        
+
 def query_prefix_sum(r1, r2, c1, c2): # Assumes (r1, c1) is the top left and (r2, c2) is the bottom right.
     return prefix_sum[r2+1][c2+1] - prefix_sum[r2+1][c1] - prefix_sum[r1][c2+1] + prefix_sum[r1][c1]
 
@@ -207,11 +207,11 @@ def render_rectangle(background, p1, p2, area, outside, valid):
     for r in range(min(r1, r2), max(r1, r2) + 1):
         for c in range(min(c1, c2), max(c1, c2) + 1):
             color = valid_rectangle_color if (r, c) not in outside else invalid_rectangle_color
-                
+
             y, x = r * cell_size, c * cell_size
             cell = arr[y:y+cell_size, x:x+cell_size]
             cell[rectangle_pattern] = cell[rectangle_pattern] * (1 - opacity) + np.array(color) * opacity
-            
+
     img = Image.fromarray(arr.astype(np.uint8))
     draw = ImageDraw.Draw(img)
     font = ImageFont.load_default(size=30)

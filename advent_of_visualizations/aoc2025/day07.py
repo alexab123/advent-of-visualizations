@@ -12,7 +12,6 @@ def background(height, width, bg_color, splits_color, splits, cell_size, pattern
         arr[y:y+cell_size, x:x+cell_size][pattern] = splits_color
     return arr
 
-
 from math import log10
 def render(timelines, rows, lines, splits, cmap, cell_pattern, split_pattern, max_t, bg_color, splits_color):
     cell_size = len(cell_pattern)
