@@ -1,0 +1,16 @@
+{
+  "file_scan_exclusions": [
+    "**/__pycache__",
+    "**/*.pyc",
+    "**/*.pytest_cache",
+    ".ruff_cache",
+    ".git",
+    ".DS_Store",
+  ],
+  "inlay_hints": {
+    "enabled": false,
+  },
+  "languages": {
+    "Python": { "format_on_save": "off" },
+  },
+}
