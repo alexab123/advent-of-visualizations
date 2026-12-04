@@ -107,5 +107,4 @@ frames[0].save(
     append_images=frames[1:],
     duration=50,
     loop=0,
-    optimize=True
 )
