@@ -1,0 +1,193 @@
+from PIL import Image, ImageDraw
+
+PICO8 = {
+    "black":       "#000000",
+    "dark_blue":   "#1D2B53",
+    "dark_purple": "#7E2553",
+    "dark_green":  "#008751",
+    "brown":       "#AB5236",
+    "dark_gray":   "#5F574F",
+    "light_gray":  "#C2C3C7",
+    "white":       "#FFF1E8",
+    "red":         "#FF004D",
+    "orange":      "#FFA300",
+    "yellow":      "#FFEC27",
+    "green":       "#00E436",
+    "blue":        "#29ADFF",
+    "lavender":    "#83769C",
+    "pink":        "#FF77A8",
+    "peach":       "#FFCCAA",
+}
+
+TEST_BARCODE = """
+?oygbvr
+ro?gbvr
+royg?vr
+"""
+
+COLORS = {
+    "r": PICO8["red"],
+    "o": PICO8["orange"],
+    "y": PICO8["yellow"],
+    "g": PICO8["green"],
+    "b": PICO8["blue"],
+    "v": PICO8["pink"],
+    "?": PICO8["dark_gray"],
+}
+
+SCAN_MS = 80
+NEW_SIZE_MS = 350
+CONFLICT_MS = 650
+SUCCESS_MS = 2200
+
+
+def visualize(barcode, out_path):
+    barcode = "".join(barcode.split())
+
+    if not barcode:
+        raise ValueError("Empty barcode")
+
+    W, H = 640, 480
+    frames = []
+    durations = []
+
+    def add_frame(img, duration):
+        frames.append(img.copy())
+        durations.append(duration)
+
+    for size in range(1, len(barcode) + 1):
+        rows = (len(barcode) + size - 1) // size
+
+        # Fit to screen - scale cells to fill available space
+        cell = min((W - 20) // size, (H - 20) // rows)
+        cell = max(cell, 4)  # Minimum cell size
+
+        if cell < 2:
+            raise ValueError("Barcode too large for canvas")
+
+        gap = 2 if cell >= 6 else 1
+        outline_width = max(1, cell // 8)
+
+        x0 = (W - size * cell) // 2
+        y0 = (H - rows * cell) // 2
+
+        base = Image.new("RGB", (W, H), PICO8["black"])
+        draw = ImageDraw.Draw(base)
+
+        def cell_box(row, col):
+            x = x0 + col * cell
+            y = y0 + row * cell
+
+            return (
+                x,
+                y,
+                x + cell - gap - 1,
+                y + cell - gap - 1,
+            )
+
+        # Draw the barcode as stacked chunks.
+        for i, ch in enumerate(barcode):
+            row, col = divmod(i, size)
+
+            draw.rectangle(
+                cell_box(row, col),
+                fill=COLORS[ch],
+            )
+
+        add_frame(base, NEW_SIZE_MS)
+
+        valid = True
+
+        # Check one column at a time.
+        for col in range(size):
+            seen = None
+            seen_row = None
+
+            for row, ch in enumerate(barcode[col::size]):
+                frame = base.copy()
+                d = ImageDraw.Draw(frame)
+
+                d.rectangle(
+                    cell_box(row, col),
+                    outline=PICO8["white"],
+                    width=outline_width,
+                )
+
+                add_frame(frame, SCAN_MS)
+
+                if ch == "?":
+                    continue
+
+                if seen is None:
+                    seen = ch
+                    seen_row = row
+
+                elif ch != seen:
+                    valid = False
+
+                    # Flash white outline on the two mismatching cells.
+                    for _ in range(3):  # 3 flashes
+                        # Flash on
+                        flash_frame = base.copy()
+                        fd = ImageDraw.Draw(flash_frame)
+                        for r in (seen_row, row):
+                            box = cell_box(r, col)
+                            # Black outline behind white
+                            fd.rectangle(
+                                (box[0] - 1, box[1] - 1, box[2] + 1, box[3] + 1),
+                                outline=PICO8["black"],
+                                width=outline_width,
+                            )
+                            fd.rectangle(
+                                box,
+                                outline=PICO8["white"],
+                                width=outline_width,
+                            )
+                        add_frame(flash_frame, 150)
+
+                        # Flash off
+                        add_frame(base, 150)
+
+                    add_frame(base, 100)
+                    break
+
+            if not valid:
+                break
+
+        # Correct solution found.
+        if valid:
+            # Flash the whole grid to indicate success
+            for _ in range(3):
+                # Flash on - white outline around entire grid
+                flash_frame = base.copy()
+                fd = ImageDraw.Draw(flash_frame)
+                grid_box = (
+                    x0 - 2,
+                    y0 - 2,
+                    x0 + size * cell + 1,
+                    y0 + rows * cell + 1,
+                )
+                fd.rectangle(grid_box, outline=PICO8["white"], width=outline_width + 1)
+                add_frame(flash_frame, 150)
+
+                # Flash off
+                add_frame(base, 150)
+
+            add_frame(base, SUCCESS_MS)
+            break
+
+    frames[0].save(
+        out_path,
+        save_all=True,
+        append_images=frames[1:],
+        duration=durations,
+        loop=0,
+        disposal=2,
+        optimize=False,
+    )
+
+
+
+from pathlib import Path
+visualize(TEST_BARCODE, Path("docs") / "visualizations" / "2026" / "day04.gif")
+print("done")
