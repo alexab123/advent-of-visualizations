@@ -21,8 +21,8 @@ PICO8 = {
 
 TEST_BARCODE = """
 ?oygbvr
-ro?gbvr
 royg?vr
+ro?gbvr
 """
 
 COLORS = {
