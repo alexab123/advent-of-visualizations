@@ -65,8 +65,11 @@ def visualize(barcode, out_path):
         if cell < 2:
             raise ValueError("Barcode too large for canvas")
 
-        gap = 2 if cell >= 6 else 1
-        outline_width = max(1, cell // 8)
+        # Layout: each cell is a colored square with padding around it
+        # |<------ cell ------>|
+        # | pad | content | pad |
+        pad = max(2, cell // 10)
+        outline_width = max(2, cell // 6)
 
         x0 = (W - size * cell) // 2
         y0 = (H - rows * cell) // 2
@@ -74,23 +77,29 @@ def visualize(barcode, out_path):
         base = Image.new("RGB", (W, H), PICO8["black"])
         draw = ImageDraw.Draw(base)
 
-        def cell_box(row, col):
-            x = x0 + col * cell
-            y = y0 + row * cell
+        def cell_rect(row, col):
+            # Returns (left, top, right, bottom) for the colored content
+            left = x0 + col * cell + pad
+            top = y0 + row * cell + pad
+            right = x0 + (col + 1) * cell - pad
+            bottom = y0 + (row + 1) * cell - pad
+            return (left, top, right, bottom)
 
-            return (
-                x,
-                y,
-                x + cell - gap - 1,
-                y + cell - gap - 1,
-            )
+        def highlight_rect(row, col):
+            # Returns (left, top, right, bottom) for the highlight
+            # Should touch neighbors, so goes from cell boundary to cell boundary
+            left = x0 + col * cell
+            top = y0 + row * cell
+            right = x0 + (col + 1) * cell
+            bottom = y0 + (row + 1) * cell
+            return (left, top, right, bottom)
 
         # Draw the barcode as stacked chunks.
         for i, ch in enumerate(barcode):
             row, col = divmod(i, size)
 
             draw.rectangle(
-                cell_box(row, col),
+                cell_rect(row, col),
                 fill=COLORS[ch],
             )
 
@@ -108,7 +117,7 @@ def visualize(barcode, out_path):
                 d = ImageDraw.Draw(frame)
 
                 d.rectangle(
-                    cell_box(row, col),
+                    highlight_rect(row, col),
                     outline=PICO8["white"],
                     width=outline_width,
                 )
@@ -131,15 +140,8 @@ def visualize(barcode, out_path):
                         flash_frame = base.copy()
                         fd = ImageDraw.Draw(flash_frame)
                         for r in (seen_row, row):
-                            box = cell_box(r, col)
-                            # Black outline behind white
                             fd.rectangle(
-                                (box[0] - 1, box[1] - 1, box[2] + 1, box[3] + 1),
-                                outline=PICO8["black"],
-                                width=outline_width,
-                            )
-                            fd.rectangle(
-                                box,
+                                highlight_rect(r, col),
                                 outline=PICO8["white"],
                                 width=outline_width,
                             )
