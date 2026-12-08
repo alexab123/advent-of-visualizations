@@ -29,3 +29,22 @@ NEON = {
     "magenta":     "#FF00FF",
     "cyan":        "#00FFFF",
 }
+
+PICO8 = {
+    "black":       "#000000",
+    "dark_blue":   "#1D2B53",
+    "dark_purple": "#7E2553",
+    "dark_green":  "#008751",
+    "brown":       "#AB5236",
+    "dark_gray":   "#5F574F",
+    "light_gray":  "#C2C3C7",
+    "white":       "#FFF1E8",
+    "red":         "#FF004D",
+    "orange":      "#FFA300",
+    "yellow":      "#FFEC27",
+    "green":       "#00E436",
+    "blue":        "#29ADFF",
+    "lavender":    "#83769C",
+    "pink":        "#FF77A8",
+    "peach":       "#FFCCAA",
+}
