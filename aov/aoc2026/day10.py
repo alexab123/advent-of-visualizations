@@ -553,7 +553,7 @@ def visualize(data, out_path=None, base_cell=CELL, time_scale=TIME_SCALE, scale=
                 '-framerate', str(FPS),
                 '-i', str(tmpdir / "frame_%05d.png"),
                 '-i', str(audio_path),
-                '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
+                '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
                 '-c:a', 'aac', '-b:a', '128k',
                 '-shortest',
                 str(out_path)

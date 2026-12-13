@@ -424,7 +424,7 @@ def visualize(data, out_path=None, cell=CELL, frame_ms=FRAME_MS, time_scale=TIME
                 '-framerate', str(FPS),
                 '-i', str(tmpdir / "frame_%05d.png"),
                 '-i', str(audio_path),
-                '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
+                '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-movflags', '+faststart',
                 '-c:a', 'aac', '-b:a', '128k',
                 '-shortest',
                 str(out_path)
