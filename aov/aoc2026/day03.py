@@ -8,7 +8,7 @@ import tempfile
 # =====================================================================
 
 # Output format: "gif" or "mp4"
-OUTPUT_FORMAT = "mp4"
+OUTPUT_FORMAT = "gif"
 
 INPUT_PATH = Path(__file__).parent / "inputs" / "day03.txt"
 OUTPUT_PATH_GIF = Path("docs") / "visualizations" / "2026" / "day03.gif"
