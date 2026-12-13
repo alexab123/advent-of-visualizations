@@ -1,4 +1,9 @@
-from PIL import Image, ImageDraw
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+
+FONT_PATH = Path(__file__).parent.parent / "fonts" / "PressStart2P-Regular.ttf"
+FONT_SIZE = 16
+TITLE_LABEL = "Day 4: Perilous Pier"
 
 PICO8 = {
     "black":       "#000000",
@@ -20,9 +25,9 @@ PICO8 = {
 }
 
 TEST_BARCODE = """
-?oygbvr
-royg?vr
-ro?gbvr
+r?bvrbrgr?
+ro?v?brgry
+robvr?r?ry
 """
 
 COLORS = {
@@ -51,15 +56,33 @@ def visualize(barcode, out_path):
     frames = []
     durations = []
 
-    def add_frame(img, duration):
-        frames.append(img.copy())
+    # Load pixel font
+    font = ImageFont.truetype(str(FONT_PATH), FONT_SIZE)
+    TEXT_Y = 12
+    LINE_SPACING = 6
+    HEADER_HEIGHT = 2 * FONT_SIZE + LINE_SPACING + TEXT_Y + 10  # Space for two lines
+
+    def add_frame(img, duration, width):
+        frame = img.copy()
+        d = ImageDraw.Draw(frame)
+        # Title centered on first line
+        title_width = font.getlength(TITLE_LABEL)
+        title_x = (W - title_width) // 2
+        d.text((title_x, TEXT_Y), TITLE_LABEL, font=font, fill=PICO8["white"])
+        # Width centered on second line
+        width_text = f"Width: {width}"
+        width_w = font.getlength(width_text)
+        width_x = (W - width_w) // 2
+        d.text((width_x, TEXT_Y + FONT_SIZE + LINE_SPACING), width_text, font=font, fill=PICO8["light_gray"])
+        frames.append(frame)
         durations.append(duration)
 
     for size in range(1, len(barcode) + 1):
         rows = (len(barcode) + size - 1) // size
 
-        # Fit to screen - scale cells to fill available space
-        cell = min((W - 20) // size, (H - 20) // rows)
+        # Fit to screen - reserve space at top for text
+        grid_area_height = H - HEADER_HEIGHT - 10
+        cell = min((W - 20) // size, grid_area_height // rows)
         cell = max(cell, 4)  # Minimum cell size
 
         if cell < 2:
@@ -72,7 +95,7 @@ def visualize(barcode, out_path):
         outline_width = max(2, cell // 6)
 
         x0 = (W - size * cell) // 2
-        y0 = (H - rows * cell) // 2
+        y0 = HEADER_HEIGHT + (grid_area_height - rows * cell) // 2
 
         base = Image.new("RGB", (W, H), PICO8["black"])
         draw = ImageDraw.Draw(base)
@@ -103,7 +126,7 @@ def visualize(barcode, out_path):
                 fill=COLORS[ch],
             )
 
-        add_frame(base, NEW_SIZE_MS)
+        add_frame(base, NEW_SIZE_MS, size)
 
         valid = True
 
@@ -122,7 +145,7 @@ def visualize(barcode, out_path):
                     width=outline_width,
                 )
 
-                add_frame(frame, SCAN_MS)
+                add_frame(frame, SCAN_MS, size)
 
                 if ch == "?":
                     continue
@@ -145,12 +168,12 @@ def visualize(barcode, out_path):
                                 outline=PICO8["white"],
                                 width=outline_width,
                             )
-                        add_frame(flash_frame, 150)
+                        add_frame(flash_frame, 150, size)
 
                         # Flash off
-                        add_frame(base, 150)
+                        add_frame(base, 150, size)
 
-                    add_frame(base, 100)
+                    add_frame(base, 100, size)
                     break
 
             if not valid:
@@ -170,12 +193,12 @@ def visualize(barcode, out_path):
                     y0 + rows * cell + 1,
                 )
                 fd.rectangle(grid_box, outline=PICO8["white"], width=outline_width + 1)
-                add_frame(flash_frame, 150)
+                add_frame(flash_frame, 150, size)
 
                 # Flash off
-                add_frame(base, 150)
+                add_frame(base, 150, size)
 
-            add_frame(base, SUCCESS_MS)
+            add_frame(base, SUCCESS_MS, size)
             break
 
     frames[0].save(
@@ -190,6 +213,6 @@ def visualize(barcode, out_path):
 
 
 
-from pathlib import Path
+
 visualize(TEST_BARCODE, Path("docs") / "visualizations" / "2026" / "day04.gif")
 print("done")
